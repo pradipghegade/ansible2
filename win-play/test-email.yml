@@ -1,7 +1,6 @@
 ---
 - hosts: localhost
   gather_facts: false
-
   tasks:
     - name: Send test email
       community.general.mail:
