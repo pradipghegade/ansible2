@@ -1,0 +1,17 @@
+---
+- hosts: localhost
+  gather_facts: false
+
+  tasks:
+    - name: Send test email
+      community.general.mail:
+        host: smtp.gmail.com
+        port: 587
+        secure: starttls
+        username: "{{ lookup('env', 'gmail_user') }}"
+        password: "{{ lookup('env', 'gmail_app_password') }}"
+        to:
+          - "prdp.ghegade@gmail.com"
+        from: "{{ lookup('env', 'gmail_use') }}"
+        subject: "AWX Test Email"
+        body: "Email sent using AWX stored Gmail credential."
