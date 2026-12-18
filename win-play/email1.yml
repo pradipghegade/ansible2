@@ -11,8 +11,26 @@
         that:
           - gmail_user is defined
           - gmail_app_password is defined
-        fail_msg: "Gmail credentials are missing"
+          - gmail_user | length > 0
+          - gmail_app_password | length > 0
         success_msg: "Gmail credentials are available"
+        fail_msg: "Gmail credentials are missing"
+
+    - name: Verify recipient address
+      ansible.builtin.assert:
+        that:
+          - recipient_address is defined
+          - recipient_address | length > 0
+          - "'@' in recipient_address"
+        success_msg: "Recipient address is available"
+        fail_msg: "Recipient address is missing or invalid"
+
+    - name: Check Gmail SMTP connectivity
+      ansible.builtin.wait_for:
+        host: smtp.gmail.com
+        port: 587
+        timeout: 15
+        state: started
 
     - name: Send Email Using Gmail SMTP
       community.general.mail:
@@ -27,9 +45,9 @@
         body: |
           Hello,
 
-          This is a test email sent from
-          Ansible AWX using Gmail SMTP.
+          This email was sent from Ansible AWX.
 
           Regards,
           AWX Automation
+        timeout: 30
       no_log: true
