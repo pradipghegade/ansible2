@@ -43,9 +43,18 @@
           - "Build: {{ vcenter_result.about_info.build }}"
           - "API Type: {{ vcenter_result.about_info.api_type }}"
 
+
+    - name: Retrieve ESXi host information
+      community.vmware.vmware_host_info:
+        hostname: "{{ lookup('env', 'VMWARE_HOST') }}"
+        username: "{{ lookup('env', 'VMWARE_USER') }}"
+        password: "{{ lookup('env', 'VMWARE_PASSWORD') }}"
+        validate_certs: "{{ validate_certs }}"
+      register: esxi_info
+
     - name: Display ESXi host list
       debug:
-            msg: "{{ item.name }}"
+        msg: "{{ item.name }}"
       loop: "{{ esxi_info.hosts }}"
 
     - name: Display complete ESXi host details
