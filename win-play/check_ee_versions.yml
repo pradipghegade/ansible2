@@ -1,0 +1,33 @@
+---
+- name: Check AWX Execution Environment
+  hosts: localhost
+  gather_facts: false
+
+  tasks:
+
+    - name: Check Python version
+      ansible.builtin.command: python3 --version
+      register: python_version
+      changed_when: false
+
+    - name: Display Python version
+      ansible.builtin.debug:
+        var: python_version.stdout
+
+    - name: Check Ansible version
+      ansible.builtin.command: ansible --version
+      register: ansible_version
+      changed_when: false
+
+    - name: Display Ansible version
+      ansible.builtin.debug:
+        var: ansible_version.stdout_lines
+
+    - name: Check installed collections
+      ansible.builtin.command: ansible-galaxy collection list
+      register: collections
+      changed_when: false
+
+    - name: Display VMware collections
+      ansible.builtin.debug:
+        msg: "{{ collections.stdout_lines | select('search', 'vmware') | list }}"
