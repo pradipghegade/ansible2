@@ -52,3 +52,15 @@
         msg:
           - "DNS resolution: {{ 'SUCCESS' if dns_result.rc == 0 else 'FAILED' }}"
           - "Port 443: {{ 'SUCCESS' if port_result is succeeded else 'FAILED' }}"
+    - name: Test vCenter using IP address
+      ansible.builtin.wait_for:
+        host: "YOUR_VCENTER_IP"
+        port: 443
+        timeout: 15
+        state: started
+      register: ip_result
+      ignore_errors: true
+
+    - name: Display IP connectivity
+      ansible.builtin.debug:
+        msg: "IP connectivity: {{ 'SUCCESS' if ip_result is succeeded else 'FAILED' }}"
