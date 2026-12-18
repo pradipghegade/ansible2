@@ -1,0 +1,21 @@
+---
+- name: Test AWX Connectivity to VMware
+  hosts: localhost
+  connection: local
+  gather_facts: false
+
+  vars:
+    vcenter_host: "192.168.12.21"
+
+  tasks:
+
+    - name: Check vCenter HTTPS port
+      ansible.builtin.wait_for:
+        host: "{{ vcenter_host }}"
+        port: 443
+        timeout: 10
+        state: started
+
+    - name: Display success message
+      ansible.builtin.debug:
+        msg: "AWX can connect to VMware vCenter on port 443"
