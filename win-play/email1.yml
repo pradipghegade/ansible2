@@ -9,7 +9,7 @@
     - name: Check Gmail credentials
       ansible.builtin.assert:
         that:
-          - lookup('env', 'GMAIL_USERNAME') | length > 0
+          - lookup('env', 'GMAIL_USER') | length > 0
           - lookup('env', 'GMAIL_APP_PASSWORD') | length > 0
         fail_msg: "Gmail credentials are missing from AWX environment"
         success_msg: "Gmail credentials are available"
