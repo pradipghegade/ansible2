@@ -1,0 +1,44 @@
+---
+- name: Test VMware vCenter Connection from AWX
+  hosts: localhost
+  connection: local
+  gather_facts: false
+
+  tasks:
+
+    - name: Verify VMware credentials
+      ansible.builtin.assert:
+        that:
+          - lookup('env', 'VMWARE_HOST') | length > 0
+          - lookup('env', 'VMWARE_USER') | length > 0
+          - lookup('env', 'VMWARE_PASSWORD') | length > 0
+        success_msg: "VMware credentials are available"
+        fail_msg: "VMware credentials are missing"
+
+    - name: Display vCenter hostname
+      ansible.builtin.debug:
+        msg: "Connecting to {{ lookup('env', 'VMWARE_HOST') }}"
+
+    - name: Check vCenter port 443
+      ansible.builtin.wait_for:
+        host: "{{ lookup('env', 'VMWARE_HOST') }}"
+        port: 443
+        timeout: 15
+        state: started
+
+    - name: Connect to VMware vCenter
+      community.vmware.vmware_about_info:
+        hostname: "{{ lookup('env', 'VMWARE_HOST') }}"
+        username: "{{ lookup('env', 'VMWARE_USER') }}"
+        password: "{{ lookup('env', 'VMWARE_PASSWORD') }}"
+        validate_certs: false
+      register: vcenter_result
+      no_log: true
+
+    - name: Display VMware information
+      ansible.builtin.debug:
+        msg:
+          - "Successfully authenticated to VMware vCenter"
+          - "Version: {{ vcenter_result.about_info.version }}"
+          - "Build: {{ vcenter_result.about_info.build }}"
+          - "API Type: {{ vcenter_result.about_info.api_type }}"
