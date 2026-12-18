@@ -1,33 +1,52 @@
 ---
 - name: Check AWX Execution Environment
   hosts: localhost
+  connection: local
   gather_facts: false
 
   tasks:
 
     - name: Check Python version
-      ansible.builtin.command: python3 --version
-      register: python_version
+      ansible.builtin.command:
+        cmd: python3 --version
+      register: python_result
       changed_when: false
 
     - name: Display Python version
       ansible.builtin.debug:
-        var: python_version.stdout
+        var: python_result.stdout
 
     - name: Check Ansible version
-      ansible.builtin.command: ansible --version
-      register: ansible_version
+      ansible.builtin.command:
+        cmd: ansible --version
+      register: ansible_result
       changed_when: false
 
     - name: Display Ansible version
       ansible.builtin.debug:
-        var: ansible_version.stdout_lines
+        var: ansible_result.stdout_lines
 
     - name: Check installed collections
-      ansible.builtin.command: ansible-galaxy collection list
-      register: collections
+      ansible.builtin.command:
+        cmd: ansible-galaxy collection list
+      register: collection_result
       changed_when: false
 
     - name: Display VMware collections
       ansible.builtin.debug:
-        msg: "{{ collections.stdout_lines | select('search', 'vmware') | list }}"
+        msg: "{{ collection_result.stdout_lines | select('search', 'vmware') | list }}"
+
+    - name: Check Python interpreter
+      ansible.builtin.debug:
+        var: ansible_playbook_python
+
+    - name: Check pyVmomi version
+      ansible.builtin.command:
+        cmd: python3 -m pip show pyvmomi
+      register: pyvmomi_result
+      changed_when: false
+      failed_when: false
+
+    - name: Display pyVmomi version
+      ansible.builtin.debug:
+        var: pyvmomi_result.stdout_lines
