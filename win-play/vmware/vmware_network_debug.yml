@@ -1,0 +1,54 @@
+---
+- name: Diagnose VMware Connectivity from AWX
+  hosts: localhost
+  connection: local
+  gather_facts: false
+
+  vars:
+    vcenter_host: "{{ lookup('env', 'VMWARE_HOST') }}"
+
+  tasks:
+
+    - name: Verify VMware hostname exists
+      ansible.builtin.assert:
+        that:
+          - vcenter_host | length > 0
+        fail_msg: "VMWARE_HOST is missing"
+        success_msg: "VMWARE_HOST is configured"
+
+    - name: Check DNS resolution inside AWX EE
+      ansible.builtin.command:
+        argv:
+          - python3
+          - -c
+          - |
+            import socket
+            host = "{{ vcenter_host }}"
+            print(socket.getaddrinfo(host, 443, type=socket.SOCK_STREAM))
+      register: dns_result
+      changed_when: false
+      failed_when: false
+
+    - name: Display DNS results
+      ansible.builtin.debug:
+        var: dns_result.stdout_lines
+
+    - name: Display DNS errors
+      ansible.builtin.debug:
+        var: dns_result.stderr_lines
+      when: dns_result.rc != 0
+
+    - name: Check vCenter HTTPS port
+      ansible.builtin.wait_for:
+        host: "{{ vcenter_host }}"
+        port: 443
+        timeout: 15
+        state: started
+      register: port_result
+      ignore_errors: true
+
+    - name: Display connectivity result
+      ansible.builtin.debug:
+        msg:
+          - "DNS resolution: {{ 'SUCCESS' if dns_result.rc == 0 else 'FAILED' }}"
+          - "Port 443: {{ 'SUCCESS' if port_result is succeeded else 'FAILED' }}"
