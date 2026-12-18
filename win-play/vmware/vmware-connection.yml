@@ -1,21 +1,23 @@
 ---
-- name: Test AWX Connectivity to VMware
+- name: Test VMware Credentials in AWX
   hosts: localhost
   connection: local
   gather_facts: false
 
-  vars:
-    vcenter_host: "192.168.12.21"
-
   tasks:
 
-    - name: Check vCenter HTTPS port
-      ansible.builtin.wait_for:
-        host: "{{ vcenter_host }}"
-        port: 443
-        timeout: 10
-        state: started
-
-    - name: Display success message
+    - name: Check VMware credential variables
       ansible.builtin.debug:
-        msg: "AWX can connect to VMware vCenter on port 443"
+        msg:
+          - "VMWARE_HOST available: {{ lookup('env', 'VMWARE_HOST') | length > 0 }}"
+          - "VMWARE_USER available: {{ lookup('env', 'VMWARE_USER') | length > 0 }}"
+          - "VMWARE_PASSWORD available: {{ lookup('env', 'VMWARE_PASSWORD') | length > 0 }}"
+
+    - name: Verify VMware credentials
+      ansible.builtin.assert:
+        that:
+          - lookup('env', 'VMWARE_HOST') | length > 0
+          - lookup('env', 'VMWARE_USER') | length > 0
+          - lookup('env', 'VMWARE_PASSWORD') | length > 0
+        success_msg: "All VMware credentials are available"
+        fail_msg: "One or more VMware credentials are missing"
