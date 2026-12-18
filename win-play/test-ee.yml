@@ -1,0 +1,27 @@
+---
+- name: Test Custom Execution Environment
+  hosts: localhost
+  connection: local
+  gather_facts: false
+
+  tasks:
+
+    - name: Check Ansible version
+      ansible.builtin.command:
+        cmd: ansible --version
+      register: version
+      changed_when: false
+
+    - name: Display Ansible version
+      ansible.builtin.debug:
+        var: version.stdout_lines
+
+    - name: Check installed collections
+      ansible.builtin.command:
+        cmd: ansible-galaxy collection list
+      register: collections
+      changed_when: false
+
+    - name: Display installed collections
+      ansible.builtin.debug:
+        var: collections.stdout_lines
