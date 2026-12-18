@@ -6,28 +6,29 @@
 
   tasks:
 
-    - name: Check Gmail credentials
+    - name: Verify Gmail credentials
       ansible.builtin.assert:
         that:
-          - lookup('env', 'GMAIL_USER') | length > 0
-          - lookup('env', 'GMAIL_APP_PASSWORD') | length > 0
-        fail_msg: "Gmail credentials are missing from AWX environment"
+          - gmail_user is defined
+          - gmail_app_password is defined
+        fail_msg: "Gmail credentials are missing"
         success_msg: "Gmail credentials are available"
 
-    - name: Send Gmail Email
+    - name: Send Email Using Gmail SMTP
       community.general.mail:
         host: smtp.gmail.com
         port: 587
         secure: starttls
-        username: "{{ lookup('env', 'GMAIL_USER') }}"
-        password: "{{ lookup('env', 'GMAIL_APP_PASSWORD') }}"
-        from: "{{ lookup('env', 'GMAIL_USERNAME') }}"
+        username: "{{ gmail_user }}"
+        password: "{{ gmail_app_password }}"
+        from: "{{ gmail_user }}"
         to: "prdp.ghegade@gmail.com"
         subject: "AWX Gmail SMTP Test"
         body: |
           Hello,
 
-          This email was sent successfully from AWX.
+          This is a test email sent from
+          Ansible AWX using Gmail SMTP.
 
           Regards,
           AWX Automation
