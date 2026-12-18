@@ -22,7 +22,7 @@
         username: "{{ lookup('env', 'GMAIL_USER') }}"
         password: "{{ lookup('env', 'GMAIL_APP_PASSWORD') }}"
         from: "{{ lookup('env', 'GMAIL_USERNAME') }}"
-        to: "recipient@gmail.com"
+        to: "prdp.ghegade@gmail.com"
         subject: "AWX Gmail SMTP Test"
         body: |
           Hello,
