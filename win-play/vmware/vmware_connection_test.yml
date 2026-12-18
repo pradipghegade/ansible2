@@ -4,43 +4,36 @@
   connection: local
   gather_facts: false
 
-  vars:
-    vcenter_host: "{{ lookup('env', 'VMWARE_HOST') }}"
-    vcenter_user: "{{ lookup('env', 'VMWARE_USER') }}"
-    vcenter_password: "{{ lookup('env', 'VMWARE_PASSWORD') }}"
-
   tasks:
 
-    - name: Verify VMware credentials are available
+    - name: Verify VMware credentials
       ansible.builtin.assert:
         that:
-          - vcenter_host | length > 0
-          - vcenter_user | length > 0
-          - vcenter_password | length > 0
+          - lookup('env', 'VMWARE_HOST') | length > 0
+          - lookup('env', 'VMWARE_USER') | length > 0
+          - lookup('env', 'VMWARE_PASSWORD') | length > 0
         success_msg: "VMware credentials are available"
         fail_msg: "VMware credentials are missing"
-      no_log: true
 
     - name: Check vCenter port 443
       ansible.builtin.wait_for:
-        host: "{{ vcenter_host }}"
+        host: "{{ lookup('env', 'VMWARE_HOST') }}"
         port: 443
         timeout: 15
         state: started
 
     - name: Connect to VMware vCenter
       community.vmware.vmware_about_info:
-        hostname: "{{ vcenter_host }}"
-        username: "{{ vcenter_user }}"
-        password: "{{ vcenter_password }}"
+        hostname: "{{ lookup('env', 'VMWARE_HOST') }}"
+        username: "{{ lookup('env', 'VMWARE_USER') }}"
+        password: "{{ lookup('env', 'VMWARE_PASSWORD') }}"
         validate_certs: false
-      register: vcenter_info
+      register: vcenter_result
       no_log: true
 
-    - name: Display VMware connection status
+    - name: Display VMware connection result
       ansible.builtin.debug:
         msg:
           - "Successfully connected to VMware vCenter"
-          - "VMware Version: {{ vcenter_info.about_info.version }}"
-          - "VMware Build: {{ vcenter_info.about_info.build }}"
-          - "API Type: {{ vcenter_info.about_info.api_type }}"
+          - "Version: {{ vcenter_result.about_info.version }}"
+          - "Build: {{ vcenter_result.about_info.build }}"
