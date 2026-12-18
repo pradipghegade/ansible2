@@ -1,0 +1,18 @@
+---
+- name: Test VMware Network Connectivity
+  hosts: localhost
+  connection: local
+  gather_facts: false
+
+  tasks:
+
+    - name: Test vCenter connectivity using IP
+      ansible.builtin.wait_for:
+        host: 192.168.12.21
+        port: 443
+        timeout: 15
+        state: started
+
+    - name: Display result
+      ansible.builtin.debug:
+        msg: "AWX can reach 192.168.12.21 on TCP port 443"
