@@ -22,7 +22,8 @@
         username: "{{ gmail_user }}"
         password: "{{ gmail_app_password }}"
         from: "{{ gmail_user }}"
-        to: "prdp.ghegade@gmail.com"
+        #to: "prdp.ghegade@gmail.com"
+        to: "{{ recipient_address }}"
         subject: "AWX Gmail SMTP Test"
         body: |
           Hello,
