@@ -1,0 +1,30 @@
+---
+- name: Send Email Using Gmail SMTP
+  hosts: localhost
+  connection: local
+  gather_facts: false
+
+  vars:
+    recipient: "prdp.ghegade@gmail.com"
+
+  tasks:
+    - name: Send Email Notification
+      community.general.mail:
+        host: smtp.gmail.com
+        port: 587
+        secure: starttls
+        username: "{{ lookup('ansible.builtin.env', 'GMAIL_USERNAME') }}"
+        password: "{{ lookup('ansible.builtin.env', 'GMAIL_APP_PASSWORD') }}"
+        from: "pradipghegade101@gmail.com"
+        to: "{{ recipient }}"
+        subject: "Test Email from AWX"
+        body: |
+          Hello,
+
+          This is a test email sent from Ansible AWX.
+
+          Gmail SMTP authentication is working.
+
+          Regards,
+          Ansible AWX Automation
+      no_log: true
